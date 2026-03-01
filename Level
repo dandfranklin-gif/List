@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipe Bender Pro — Amazon Shopping List</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#06090f;color:#aabbc8;font-family:'Share Tech Mono',monospace;min-height:100vh;padding:0 0 60px;}
+
+.hdr{padding:20px 20px 14px;border-bottom:1px solid #0d1a27;position:sticky;top:0;background:#06090f;z-index:10;}
+.hdr-title{font-family:‘Orbitron’,monospace;font-size:16px;font-weight:700;letter-spacing:4px;color:#f5c400;}
+.hdr-sub{font-size:8px;letter-spacing:2px;color:#2a3a4a;margin-top:3px;}
+
+/* PROGRESS */
+.prog-wrap{padding:10px 20px;background:#040810;border-bottom:1px solid #0d1a27;display:flex;align-items:center;gap:14px;}
+.prog-track{flex:1;height:6px;background:#0d1a27;border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:#f5c400;border-radius:3px;transition:width 0.3s;}
+.prog-txt{font-size:9px;letter-spacing:2px;color:#f5c40088;white-space:nowrap;}
+.est-total{font-size:9px;letter-spacing:1px;color:#2a4a2a;white-space:nowrap;}
+
+/* FILTERS */
+.filters{padding:10px 20px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #0d1a27;}
+.flt{font-size:8px;letter-spacing:1px;padding:4px 10px;border:1px solid #0d1a27;border-radius:16px;cursor:pointer;color:#3a5060;transition:all 0.15s;}
+.flt.active{border-color:#f5c40066;color:#f5c400;background:#f5c40010;}
+
+/* SECTION HEADER */
+.sec-hdr{padding:14px 20px 6px;display:flex;align-items:center;gap:8px;}
+.sec-dot{width:7px;height:7px;border-radius:50%;}
+.sec-title{font-size:9px;letter-spacing:3px;font-weight:bold;}
+.sec-count{font-size:8px;color:#2a3a4a;margin-left:auto;}
+
+/* ITEM CARD */
+.item{display:flex;align-items:stretch;margin:0 12px 6px;border:1px solid #0d1a27;border-radius:10px;overflow:hidden;transition:border-color 0.15s;}
+.item.carted{border-color:#00cc6644;background:#00cc6604;}
+.item.carted .item-name{text-decoration:line-through;opacity:0.5;}
+
+.chk-zone{width:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;border-right:1px solid #0d1a27;transition:background 0.15s;}
+.chk-zone:hover{background:#0a1520;}
+.chk-zone.carted{background:#00cc6618;}
+.chk-box{width:22px;height:22px;border:2px solid #1a2a3a;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.chk-box.checked{background:#00cc66;border-color:#00cc66;}
+.chk-box.checked::after{content:‘✓’;font-size:13px;color:#000;font-weight:bold;}
+
+.item-body{flex:1;padding:10px 12px;min-width:0;}
+.item-cat{font-size:7px;letter-spacing:2px;color:#2a3a4a;margin-bottom:3px;}
+.item-name{font-size:11px;color:#aabbc8;line-height:1.3;}
+.item-spec{font-size:9px;color:#3a5060;margin-top:2px;}
+.item-note{font-size:8px;color:#2a4a30;margin-top:4px;line-height:1.4;}
+.item-note.show{color:#4a6a40;}
+
+.item-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;padding:10px 12px;flex-shrink:0;gap:8px;}
+.item-meta{text-align:right;}
+.item-qty{font-size:9px;color:#3a5060;}
+.item-price{font-size:10px;color:#f5c40088;margin-top:2px;}
+
+.amz-btn{display:flex;align-items:center;gap:5px;background:#f5c40018;border:1px solid #f5c40044;border-radius:8px;padding:7px 12px;font-family:‘Share Tech Mono’,monospace;font-size:9px;letter-spacing:1px;color:#f5c400;cursor:pointer;white-space:nowrap;text-decoration:none;transition:all 0.15s;}
+.amz-btn:hover{background:#f5c40030;border-color:#f5c400;}
+.amz-btn.searched{background:#00cc6618;border-color:#00cc6644;color:#00cc66;}
+
+/* SUMMARY BAR */
+.summary{position:fixed;bottom:0;left:0;right:0;background:#04080e;border-top:1px solid #0d1a27;padding:10px 20px;display:flex;align-items:center;gap:12px;}
+.sum-stat{font-size:9px;letter-spacing:1px;color:#2a3a4a;}
+.sum-stat span{color:#f5c400;}
+.sum-reset{margin-left:auto;font-size:8px;letter-spacing:1px;color:#2a3a4a;background:none;border:1px solid #0d1a27;border-radius:6px;padding:5px 10px;cursor:pointer;font-family:‘Share Tech Mono’,monospace;}
+.sum-reset:hover{color:#ff5544;border-color:#ff554444;}
+</style>
+
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-title">&#8857; PIPE BENDER PRO</div>
+  <div class="hdr-sub">AMAZON SHOPPING LIST — TAP SEARCH → ADD TO CART → CHECK OFF</div>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  <div class="prog-txt"><span id="progTxt">0 / 30 ADDED TO CART</span></div>
+  <div class="est-total" id="estTotal">EST: $0</div>
+</div>
+
+<div class="filters">
+  <div class="flt active" onclick="setFilter('all',this)">ALL</div>
+  <div class="flt" onclick="setFilter('active',this)">NOT YET</div>
+  <div class="flt" onclick="setFilter('done',this)">IN CART ✓</div>
+  <div class="flt" onclick="setFilter('BREADBOARD',this)">BREADBOARD</div>
+  <div class="flt" onclick="setFilter('MICROCONTROLLER',this)">CONTROLLER</div>
+  <div class="flt" onclick="setFilter('SENSOR',this)">SENSOR</div>
+  <div class="flt" onclick="setFilter('POWER',this)">POWER</div>
+  <div class="flt" onclick="setFilter('LEDs',this)">LEDs</div>
+  <div class="flt" onclick="setFilter('RESISTORS',this)">RESISTORS</div>
+  <div class="flt" onclick="setFilter('HARDWARE',this)">HARDWARE</div>
+</div>
+
+<div id="listWrap"></div>
+
+<div class="summary">
+  <div class="sum-stat">CARTED <span id="sumCarted">0</span></div>
+  <div class="sum-stat">REMAINING <span id="sumLeft">30</span></div>
+  <div class="sum-stat">EST TOTAL <span id="sumTotal">$55–90</span></div>
+  <button class="sum-reset" onclick="resetAll()">RESET ALL</button>
+</div>
+
+<script>
+const PARTS = [
+  // cat, name, spec, qty, price, searchTerm, note
+  ['BREADBOARD',      'MB-102 Breadboard 830 Tie',        'Wide — fits ESP32 DevKit V1',      '×2', '$4',  'MB-102 830 tie-point breadboard',                    'ESP32 is too wide for standard 400-tie. Buy 2 and place side by side.'],
+  ['BREADBOARD',      'Jumper Wire Kit',                   'M-M, M-F, F-F assorted',           '×1', '$6',  'jumper wire kit breadboard assorted 140pcs',         'Need all 3 types. Multicolor.'],
+  ['BREADBOARD',      'Breadboard PSU Module 3.3V/5V',    'MB-102 compatible',                '×1', '$3',  'breadboard power supply module 3.3V 5V MB102',       'Plugs into MB-102 power rail. Much cleaner than wiring from USB.'],
+  ['BREADBOARD',      'Alligator Clip Test Leads',         'Assorted 10-pack',                 '×1', '$5',  'alligator clip test leads assorted colors',           'For probing connections during testing.'],
+  ['MICROCONTROLLER', 'ESP32 DevKit V1',                   '38-pin CP2102',                    '×2', '$4–6','ESP32 DevKit V1 38 pin AZ-Delivery',                 'Buy 2 — one spare. AZ-Delivery or HiLetgo.'],
+  ['SENSOR',          'BNO055 IMU Module',                 '9-DOF I2C orientation sensor',     '×1', '$10–14','Adafruit BNO055 IMU breakout board',               'Adafruit #4646 recommended for best accuracy.'],
+  ['DISPLAY',         'OLED 1.3" SSD1306',                 'I2C 128×64 4-pin',                 '×1', '$6–9','1.3 inch OLED SSD1306 I2C 128x64 4 pin',            'Must be I2C 4-pin — NOT SPI. Check listing carefully.'],
+  ['POWER',           'LiPo Battery 1500mAh',              '804060 3.7V JST-PH 2mm',           '×1', '$8–12','3.7V 1500mAh 804060 lipo battery JST',             'Confirm JST-PH 2.0mm connector. Verify polarity before connecting.'],
+  ['POWER',           'TP4056 USB-C Charger Module',       'With protection circuit',          '×1', '$2–4','TP4056 USB-C lithium charger protection circuit',    'Get version WITH protection circuit. Has built-in USB-C port.'],
+  ['LEDs',            'Yellow LED 5mm Diffused',            '~3000 MCD diffused',               '×5', '$1',  'yellow 5mm diffused LED 3000mcd',                    'Diffused not clear — better glow through level channels.'],
+  ['LEDs',            'Green LED 5mm Diffused',             'High brightness diffused',         '×1', '$1',  'green 5mm diffused LED high brightness',             'Center level LED and on-target indicator.'],
+  ['LEDs',            'RGB LED 5mm Common Cathode',         'Diffused common cathode',          '×2', '$1',  'RGB LED 5mm common cathode diffused',                '×2 — status LED and mode indicator.'],
+  ['LEDs',            'Yellow LED 3mm Diffused',            'Diffused ×5',                      '×5', '$1',  'yellow 3mm diffused LED',                            '3mm fits preset indicator holes on front face.'],
+  ['BUTTONS',         'Tactile Switch 6×6×5mm',             'SPST-NO through-hole',             '×8', '$2',  'tactile push button switch 6x6x5mm through hole',   'Buy pack of 20+. ZERO, MODE, CUSTOM, PRE▲▼, plus spares.'],
+  ['BUTTONS',         'Recessed Tactile Switch',            '6×6mm low-profile',                '×1', '$2',  'recessed tactile push button switch 6x6mm low profile','For PWR on left end cap.'],
+  ['RESISTORS',       '330Ω Resistor 1/4W',                'Carbon film ±5%',                  '×13','$1',  '330 ohm resistor 1/4 watt carbon film 100 pack',    'One per LED. Buy 100-pack — use leftover for other projects.'],
+  ['RESISTORS',       '1kΩ Resistor 1/4W',                 'Carbon film ±5%',                  '×3', '$1',  '1k ohm resistor 1/4 watt carbon film 100 pack',     'NPN transistor base resistors for GPIO 34/35/36.'],
+  ['RESISTORS',       '4.7kΩ Resistor 1/4W',               'Carbon film ±5%',                  '×2', '$1',  '4.7k ohm resistor 1/4 watt carbon film',            'I2C pullup resistors on SDA and SCL lines.'],
+  ['TRANSISTORS',     '2N2222 NPN Transistor',              'TO-92 package',                    '×3', '$1',  '2N2222 NPN transistor TO-92 pack',                  'For GPIO 34/35/36 input-only pins driving LEDs.'],
+  ['PROTOBOARD',      'Protoboard 5×7cm',                   'Solderable perforated PCB',        '×2', '$2',  'protoboard 5x7cm solderable perforated PCB 5 pack', 'Main board + LED board. Buy 5-pack. Cut LED board to 2×5cm.'],
+  ['WIRE',            '28AWG Silicone Wire Kit',             'Stranded multicolor',              '×1', '$10', '28AWG silicone wire kit multicolor stranded',        'Silicone stays flexible in tight enclosure.'],
+  ['CONNECTORS',      'JST-PH 2.0mm Connector Set',         'Male + female 2-pin',              '×2', '$3',  'JST-PH 2.0mm 2 pin connector set male female',      'For battery disconnect. Check polarity before soldering.'],
+  ['CONNECTORS',      'Pin Headers 2.54mm',                  'Male + female strips',             '×1', '$3',  '2.54mm pin header male female strip',               'Female headers on protoboard — ESP32 and BNO055 plug in.'],
+  ['HARDWARE',        'M2×6mm Screws + Nuts',                'Stainless steel',                  '×8', '$2',  'M2 x 6mm screws nuts stainless steel assortment',  'For mounting boards inside enclosure.'],
+  ['HARDWARE',        '3M Foam Tape 1mm',                    'Double-sided strong bond',         '×1', '$5',  '3M 4026 double sided foam tape 1mm',                '3M 4026. Mount components inside enclosure.'],
+  ['HARDWARE',        'N52 Neodymium Magnets 10×3mm',        'Disc magnets',                     '×6', '$5',  'N52 neodymium disc magnet 10mm x 3mm',              'Magnetic mounting to conduit.'],
+  ['MISC',            'Kapton Tape',                         'High-temp polyimide',              '×1', '$5',  'kapton tape polyimide high temperature',            'Insulate sensor and OLED wiring from metal parts.'],
+  ['MISC',            '22AWG Solid Wire',                    'For PCB jumpers',                  '×1', '$4',  '22AWG solid hookup wire',                           'Short rigid jumpers between components on protoboard.'],
+  ['MISC',            'Heat Shrink Tubing Kit',              'Assorted sizes 2:1',               '×1', '$5',  'heat shrink tubing assorted sizes kit',             'Use on every solder joint.'],
+  ['MISC',            'Silicone Button Caps 6mm',            'Weather resistant',                '×1', '$4',  '6mm silicone button cap tactile switch',            'Optional but great for job site — keeps out dust and moisture.'],
+];
+
+const CAT_COLORS = {
+  BREADBOARD:'#9966ff', MICROCONTROLLER:'#f5c400', SENSOR:'#f5c400',
+  DISPLAY:'#0a84ff', POWER:'#ff5544', LEDs:'#00cc66',
+  BUTTONS:'#ff8c00', RESISTORS:'#aabbc8', TRANSISTORS:'#ff8c00',
+  PROTOBOARD:'#4488ff', WIRE:'#4488ff', CONNECTORS:'#4488ff',
+  HARDWARE:'#888', MISC:'#556677'
+};
+
+// ── STATE ─────────────────────────────────────────────────
+let carted   = JSON.parse(localStorage.getItem('pbp_carted')  || '[]');
+let searched = JSON.parse(localStorage.getItem('pbp_searched')|| '[]');
+let filter   = 'all';
+
+function save(){
+  localStorage.setItem('pbp_carted',   JSON.stringify(carted));
+  localStorage.setItem('pbp_searched', JSON.stringify(searched));
+}
+
+// ── RENDER ────────────────────────────────────────────────
+function render(){
+  const wrap = document.getElementById('listWrap');
+  wrap.innerHTML = '';
+
+  const total   = PARTS.length;
+  const nCarted = carted.length;
+  const pct     = Math.round(nCarted / total * 100);
+  const estMin  = PARTS.filter((_,i)=>carted.includes(i)).reduce((a,p)=>a+parseInt(p[4]),0);
+
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progTxt').textContent  = nCarted + ' / ' + total + ' ADDED TO CART';
+  document.getElementById('estTotal').textContent = 'EST: $' + estMin + '+';
+  document.getElementById('sumCarted').textContent = nCarted;
+  document.getElementById('sumLeft').textContent   = total - nCarted;
+
+  // Group by category
+  const cats = [...new Set(PARTS.map(p=>p[0]))];
+  cats.forEach(cat => {
+    let catParts = PARTS.map((p,i)=>({p,i})).filter(({p})=>p[0]===cat);
+
+    if(filter === 'active') catParts = catParts.filter(({i})=>!carted.includes(i));
+    else if(filter === 'done') catParts = catParts.filter(({i})=>carted.includes(i));
+    else if(!['all','active','done'].includes(filter) && filter !== cat) return;
+
+    if(catParts.length === 0) return;
+
+    const color = CAT_COLORS[cat] || '#556677';
+    const secDone = catParts.filter(({i})=>carted.includes(i)).length;
+
+    const sec = document.createElement('div');
+    sec.innerHTML = `
+      <div class="sec-hdr">
+        <div class="sec-dot" style="background:${color}"></div>
+        <div class="sec-title" style="color:${color}99">${cat}</div>
+        <div class="sec-count">${secDone}/${catParts.length} CARTED</div>
+      </div>`;
+
+    catParts.forEach(({p,i}) => {
+      const isCarted   = carted.includes(i);
+      const isSearched = searched.includes(i);
+      const amzUrl = 'https://www.amazon.com/s?k=' + encodeURIComponent(p[5]);
+
+      const card = document.createElement('div');
+      card.className = 'item' + (isCarted?' carted':'');
+      card.innerHTML = `
+        <div class="chk-zone ${isCarted?'carted':''}" onclick="toggleCart(${i})">
+          <div class="chk-box ${isCarted?'checked':''}"></div>
+        </div>
+        <div class="item-body">
+          <div class="item-cat">${p[0]}</div>
+          <div class="item-name">${p[1]}</div>
+          <div class="item-spec">${p[2]}</div>
+          <div class="item-note ${isSearched?'show':''}">${p[6]}</div>
+        </div>
+        <div class="item-right">
+          <div class="item-meta">
+            <div class="item-qty">QTY ${p[3]}</div>
+            <div class="item-price">${p[4]}</div>
+          </div>
+          <a class="amz-btn ${isSearched?'searched':''}" href="${amzUrl}" target="_blank" onclick="markSearched(${i})">
+            ${isSearched ? '&#10003; SEARCHED' : '&#8599; SEARCH'}
+          </a>
+        </div>`;
+      sec.appendChild(card);
+    });
+
+    wrap.appendChild(sec);
+  });
+}
+
+function toggleCart(i){
+  if(carted.includes(i)) carted = carted.filter(x=>x!==i);
+  else carted.push(i);
+  save(); render();
+}
+function markSearched(i){
+  if(!searched.includes(i)){ searched.push(i); save(); }
+  // Re-render after a tick so the link still navigates
+  setTimeout(render, 100);
+}
+function setFilter(f, el){
+  filter = f;
+  document.querySelectorAll('.flt').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+function resetAll(){
+  if(confirm('Reset all checkboxes and searches?')){
+    carted=[]; searched=[]; save(); render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
